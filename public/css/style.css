@@ -428,3 +428,104 @@ label.lbl { display: block; font-weight: 700; margin: 16px 0 6px; color: var(--m
 
 /* Plaidoiries */
 .speech { margin: 0; max-width: 1000px; font-family: var(--font-title); font-size: clamp(1.8rem, 3.6vw, 3rem); line-height: 1.25; color: var(--glow); text-shadow: 0 0 14px rgba(143, 216, 255, 0.5), 0 0 40px rgba(91, 63, 196, 0.7); animation: rise 0.5s; }
+
+/* ---------- Lisibilité de l'écran principal ----------
+   L'écran principal est lu de loin (TV, vidéoprojecteur) : textes plus grands,
+   plus contrastés, et un léger voile sombre derrière les lettres pour qu'elles
+   restent nettes au-dessus des lueurs et des braises. */
+.host {
+  --read-shadow: 0 2px 4px rgba(5, 3, 25, 0.9), 0 0 18px rgba(5, 3, 25, 0.7);
+}
+.host .stage { gap: clamp(20px, 2.4vw, 36px); }
+
+/* Titre d'étape (« Manche 2 », « Le vote »…) */
+.host .stage .s-title {
+  font-size: clamp(1.5rem, 2.2vw, 2.4rem);
+  color: var(--glow-blue);
+  font-weight: 400;
+  text-shadow: 0 0 14px rgba(143, 216, 255, 0.55), var(--read-shadow);
+}
+
+/* Texte principal (question, crime, accusation…) */
+.host .stage .s-big {
+  font-size: clamp(2.4rem, 5.2vw, 5.4rem);
+  max-width: min(1400px, 92vw);
+  line-height: 1.12;
+  text-shadow: 0 0 16px rgba(143, 216, 255, 0.55), 0 0 44px rgba(91, 63, 196, 0.75), var(--read-shadow);
+}
+
+/* Texte d'explication : plus clair, plus gros, posé sur un bandeau */
+.host .stage .s-text {
+  font-size: clamp(1.4rem, 2.1vw, 2.3rem);
+  max-width: min(1200px, 90vw);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  text-shadow: var(--read-shadow);
+  white-space: pre-line;
+}
+
+/* Appel à l'action « Répondez sur votre téléphone ! » */
+.host .s-cta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 1.2em;
+  border-radius: 999px;
+  font-size: clamp(1.2rem, 1.7vw, 1.9rem);
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, #ffd2a1, var(--ember));
+  box-shadow: 0 0 26px rgba(255, 179, 107, 0.55);
+  animation: breatheBox 2.6s ease-in-out infinite;
+}
+@keyframes breatheBox { 50% { box-shadow: 0 0 42px rgba(255, 179, 107, 0.85); } }
+
+/* Minuteur : visible depuis le canapé */
+.host .stage .timer {
+  font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+  padding: 0.1em 0.6em;
+}
+
+/* Joueurs qui ont répondu / attendus */
+.host .progress .pchip { font-size: clamp(1rem, 1.3vw, 1.4rem); padding-right: 18px; }
+
+/* Cartes de réponses */
+.host .card { padding: clamp(18px, 1.8vw, 28px); }
+.host .card .ctext {
+  font-size: clamp(1.4rem, 2vw, 2.2rem);
+  line-height: 1.25;
+  color: var(--glow);
+  text-shadow: var(--read-shadow);
+}
+.host .card .ctext.small { font-size: clamp(1.2rem, 1.6vw, 1.75rem); font-weight: 600; color: var(--text); }
+.host .card .ccaption { font-size: clamp(1rem, 1.3vw, 1.4rem); color: #d6cff7; font-style: normal; }
+.host .card .cauthor { font-size: clamp(1rem, 1.3vw, 1.35rem); color: #d6cff7; }
+.host .card .badge { font-size: clamp(0.95rem, 1.2vw, 1.25rem); }
+.host .cards { max-width: min(1600px, 94vw); grid-template-columns: repeat(auto-fit, minmax(clamp(240px, 20vw, 360px), 1fr)); }
+.host .card img { max-width: clamp(220px, 18vw, 340px); }
+
+/* Orateur / présentateur */
+.host .cauthor.speaker { font-size: clamp(1.2rem, 1.8vw, 1.9rem); color: var(--text); display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+/* Barres de votes et classement */
+.host .bars { max-width: min(1200px, 90vw); }
+.host .bar-row { grid-template-columns: minmax(200px, 28%) 1fr 70px; font-size: clamp(1.3rem, 1.8vw, 2rem); text-shadow: var(--read-shadow); }
+.host .bar-track { height: clamp(28px, 2.6vw, 44px); }
+.host .scores { max-width: min(1000px, 88vw); gap: 12px; }
+.host .score-row { font-size: clamp(1.35rem, 2vw, 2.2rem); padding: 0.4em 1em; }
+.host .score-row .delta { font-size: 0.8em; }
+
+/* Prompteur et plaidoiries */
+.host .prompter { max-width: min(1400px, 92vw); }
+.host .prompter .line.past { font-size: clamp(1.3rem, 1.8vw, 2rem); opacity: 0.8; color: #c9c1f0; }
+.host .prompter .line.now { font-size: clamp(2rem, 3.8vw, 4rem); text-shadow: 0 0 14px rgba(143, 216, 255, 0.5), var(--read-shadow); }
+.host .s-count { font-size: clamp(1.1rem, 1.5vw, 1.6rem); font-weight: 700; color: #d6cff7; }
+.host .speech { max-width: min(1300px, 90vw); font-size: clamp(2rem, 4vw, 4.2rem); text-shadow: 0 0 14px rgba(143, 216, 255, 0.5), 0 0 40px rgba(91, 63, 196, 0.7), var(--read-shadow); }
+
+/* Salon : code et adresse lisibles de loin */
+.host .join-card .code { font-size: clamp(5rem, 7vw, 8rem); }
+.host .join-card .url { font-size: clamp(1.3rem, 1.6vw, 1.8rem); }
+.host .join-card .muted, .host #player-hint { color: #d6cff7; font-size: clamp(1rem, 1.2vw, 1.3rem); font-weight: 600; }
+.host .qr { width: clamp(180px, 13vw, 260px); height: clamp(180px, 13vw, 260px); }

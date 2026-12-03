@@ -178,7 +178,7 @@ function renderHostView(v) {
       return [
         heading(v, timer),
         h('div', { class: 's-big' }, v.text),
-        h('p', { class: 'muted' }, 'Répondez sur votre téléphone !'),
+        h('p', { class: 's-cta' }, icon('pencil'), 'Répondez sur votre téléphone !'),
         progress,
       ];
 
@@ -208,11 +208,11 @@ function renderHostView(v) {
         h('div', { class: 'live-head' },
           h('span', { class: 'live-badge' }, h('span', { class: 'live-dot' }), 'En direct'),
           h('h2', { class: 's-title' }, v.title), timer),
-        v.presenter && h('div', { class: 'cauthor' }, icon('mic'), avatarEl(v.presenter), v.presenter.name),
+        v.presenter && h('div', { class: 'cauthor speaker' }, icon('mic'), avatarEl(v.presenter), v.presenter.name),
         h('div', { class: 'prompter' },
           lines.slice(Math.max(0, current - 2), current).map((l) => h('p', { class: 'line past' }, lineEl(l))),
           lines[current] && h('p', { class: 'line now' }, lineEl(lines[current]))),
-        h('div', { class: 'muted' }, `${Math.min(current + 1, lines.length)} / ${lines.length}`),
+        h('div', { class: 's-count' }, `${Math.min(current + 1, lines.length)} / ${lines.length}`),
         progress,
       ];
     }
@@ -223,7 +223,7 @@ function renderHostView(v) {
         v.icon && icon(v.icon, 'icon-hero'),
         heading(v, timer),
         h('blockquote', { class: 'speech' }, `« ${v.text} »`),
-        v.speaker && h('div', { class: 'cauthor' }, avatarEl(v.speaker), v.speaker.name),
+        v.speaker && h('div', { class: 'cauthor speaker' }, avatarEl(v.speaker), v.speaker.name),
         progress,
       ];
 
