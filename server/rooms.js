@@ -85,6 +85,29 @@ class Room {
   setHostView(view) {
     this.hostView = view;
     this.emitHost();
+    // Les spectateurs suivent ce qui se passe à l'écran depuis leur téléphone.
+    for (const p of this.players.values()) if (this.isSpectator(p)) this.emitPlayer(p.id);
+  }
+
+  /** Joueur arrivé pendant une partie : il regarde jusqu'à la fin, puis joue à la suivante. */
+  isSpectator(p) {
+    return this.phase === 'playing' && !!this.ctx && !this.ctx.roster.includes(p.id);
+  }
+
+  spectatorView() {
+    const v = this.hostView || {};
+    const gameName = this.manager.games.list().find((g) => g.id === this.gameId)?.name || 'la partie';
+    let onScreen = String(v.type === 'scores' ? (v.title || 'Classement') : (v.text || v.title || ''));
+    if (onScreen.length > 180) onScreen = onScreen.slice(0, 180).replace(/\s+\S*$/, '') + '…';
+    return {
+      type: 'wait',
+      icon: 'eye',
+      title: 'Mode spectateur',
+      text: `${gameName} est en cours. Vous jouerez dès la prochaine partie !`,
+      note: onScreen || null,
+      noteTitle: "En ce moment à l'écran",
+      noteIcon: 'tv',
+    };
   }
 
   setPlayerView(playerId, view) {
@@ -99,7 +122,7 @@ class Room {
       code: this.code,
       joinUrls: this.manager.joinUrls(),
       games: this.manager.games.list(),
-      players: this.playerList().map((p) => ({ ...publicPlayer(p), connected: p.connected, vip: p === this.vip() })),
+      players: this.playerList().map((p) => ({ ...publicPlayer(p), connected: p.connected, vip: p === this.vip(), spectator: this.isSpectator(p) })),
       maxPlayers: MAX_PLAYERS,
       phase: this.phase,
       game: this.gameId ? this.manager.games.list().find((g) => g.id === this.gameId) : null,
@@ -115,12 +138,12 @@ class Room {
     if (this.phase === 'playing') {
       view = inGame
         ? this.playerViews.get(p.id) || { type: 'wait', title: 'Ça commence…' }
-        : { type: 'wait', title: 'Partie en cours', text: 'Vous jouerez à la prochaine partie !' };
+        : this.spectatorView();
     }
     const myResult = this.results?.ranking.find((r) => r.id === p.id);
     return {
       code: this.code,
-      me: { ...publicPlayer(p), vip: isVip },
+      me: { ...publicPlayer(p), vip: isVip, spectator: this.isSpectator(p) },
       phase: this.phase,
       game: this.gameId ? this.manager.games.list().find((g) => g.id === this.gameId) : null,
       games: isVip ? this.manager.games.list() : null,

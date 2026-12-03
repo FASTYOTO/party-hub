@@ -529,3 +529,7 @@ label.lbl { display: block; font-weight: 700; margin: 16px 0 6px; color: var(--m
 .host .join-card .url { font-size: clamp(1.3rem, 1.6vw, 1.8rem); }
 .host .join-card .muted, .host #player-hint { color: #d6cff7; font-size: clamp(1rem, 1.2vw, 1.3rem); font-weight: 600; }
 .host .qr { width: clamp(180px, 13vw, 260px); height: clamp(180px, 13vw, 260px); }
+
+/* ---------- Spectateurs (arrivés en cours de partie) ---------- */
+.room-chip.spectators { display: inline-flex; align-items: center; gap: 6px; color: var(--glow-blue); border-color: rgba(143, 216, 255, 0.4); }
+.spect-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--glow-blue); border: 1px solid rgba(143, 216, 255, 0.45); background: rgba(143, 216, 255, 0.1); white-space: nowrap; }

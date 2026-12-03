@@ -131,9 +131,18 @@ function startGame(gameId) {
 }
 
 // ---------------------------------------------------------------- Partie
+// Joueurs arrivés en cours de partie : ils regardent et joueront à la suivante.
+function spectatorChip() {
+  const list = state.players.filter((p) => p.spectator && p.connected);
+  if (!list.length) return null;
+  return h('span', { class: 'room-chip spectators', title: list.map((p) => p.name).join(', ') },
+    icon('eye'), ` ${list.length} spectateur${list.length > 1 ? 's' : ''}`);
+}
+
 function renderPlaying() {
   setActions(
     h('span', { class: 'room-chip' }, `${state.game?.name || ''} · ${state.code}`),
+    spectatorChip(),
     iconBtn('next', 'Suivant', { class: 'btn small secondary', onclick: () => socket.emit('host:skip'), title: 'Passer à l\'étape suivante' }),
     iconBtn('home', 'Quitter', { class: 'btn small secondary', onclick: () => confirm('Arrêter la partie et revenir au hub ?') && socket.emit('host:lobby') }),
   );

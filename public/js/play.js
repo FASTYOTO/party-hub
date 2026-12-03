@@ -123,7 +123,7 @@ function renderTop() {
   const me = state.me;
   const timer = state.view?.timeLeft ? timerEl(state.view.timeLeft) : null;
   setChildren(topBar,
-    h('div', { class: 'who' }, avatarEl(me), h('span', null, me.name), me.vip && h('span', { class: 'crown', title: 'VIP' }, icon('crown'))),
+    h('div', { class: 'who' }, avatarEl(me), h('span', null, me.name), me.vip && h('span', { class: 'crown', title: 'VIP' }, icon('crown')), me.spectator && h('span', { class: 'spect-badge' }, icon('eye'), 'Spectateur')),
     timer,
     h('button', { class: 'btn small secondary', onclick: () => confirm('Quitter la salle ?') && (socket.emit('player:leave'), save({ name: me.name }), state = null, showJoin()) }, 'Quitter'),
   );
@@ -178,6 +178,7 @@ function renderResults() {
       icon(r?.rank === 1 ? 'trophy' : r?.rank <= 3 ? 'medal' : 'thumbsUp', 'icon-hero'),
       h('h1', null, r ? `${r.rank}${r.rank === 1 ? 'er' : 'e'}` : 'Fin !'),
       r && h('p', { class: 'p-prompt' }, `${r.score} points`),
+      !r && h('p', { class: 'p-prompt' }, 'À vous de jouer à la prochaine partie !'),
       state.me.vip
         ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', marginTop: '20px' } },
           iconBtn('replay', 'Rejouer', { class: 'btn block', onclick: () => socket.emit('player:start', { gameId: state.game?.id }, (res) => !res?.ok && toast(res?.error || 'Impossible')) }),
