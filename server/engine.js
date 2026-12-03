@@ -46,6 +46,18 @@ function sanitize(view, value) {
       const text = typeof value.text === 'string' ? value.text.trim().slice(0, view.textMaxLength || 60) : '';
       return { image: value.image, text };
     }
+    case 'stroke': {
+      // Un seul trait : liste de points [x, y] entre 0 et 1.
+      const pts = value?.points;
+      if (!Array.isArray(pts) || pts.length === 0 || pts.length > 400) return undefined;
+      const clamp = (n) => Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000;
+      const points = [];
+      for (const pt of pts) {
+        if (!Array.isArray(pt) || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) return undefined;
+        points.push([clamp(pt[0]), clamp(pt[1])]);
+      }
+      return { points };
+    }
     default:
       return value;
   }

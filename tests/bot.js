@@ -20,6 +20,7 @@ s.on('player:state', (st) => {
     choice: v.options?.[Math.floor(Math.random() * (v.options?.length || 1))]?.value,
     number: v.min ?? 0,
     draw: { image: PIXEL, text: 'Art moderne' },
+    stroke: { points: Array.from({ length: 12 }, (_, k) => [0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.6]) },
   }[v.type];
   setTimeout(() => s.emit('player:answer', { askId: v.askId, value }), 1500 + Math.random() * 2000);
 });

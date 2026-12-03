@@ -32,6 +32,7 @@ setTimeout(() => fail('délai dépassé'), 180000 * GAME.split(',').length);
         choice: v.options?.[0]?.value,
         number: v.min ?? 0,
         draw: { image: PIXEL, text: 'Chef-d\'œuvre' },
+        stroke: { points: [[0.2, 0.2], [0.5, 0.8], [0.8, 0.3]] },
       }[v.type];
       setTimeout(() => s.emit('player:answer', { askId: v.askId, value }), 50 + Math.random() * 100);
     });

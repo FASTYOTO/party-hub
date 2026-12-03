@@ -226,6 +226,20 @@ function renderHostView(v) {
       ];
     }
 
+    // Dessin commun trait par trait : toile, joueur en cours, ordre de passage.
+    case 'canvas': {
+      const size = 900;
+      const canvas = h('canvas', { class: 'shared-canvas', width: size, height: size });
+      paintStrokes(canvas.getContext('2d'), size, v.strokes || []);
+      return [
+        heading(v, timer),
+        v.text && h('div', { class: 's-text' }, v.text),
+        canvas,
+        v.order && h('div', { class: 'progress turn-order' }, v.order.map((p) =>
+          playerChip(p, { class: p.id === v.current ? 'current' : '' }))),
+      ];
+    }
+
     // Prise de parole : rôle, citation en grand, orateur.
     case 'speech':
       return [

@@ -88,3 +88,86 @@ function createDrawPad() {
     toDataURL: () => canvas.toDataURL('image/png'),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Trait unique (vue "stroke") : on voit le dessin commun, on ajoute UN trait
+// dans sa couleur. Les points sont envoyés entre 0 et 1 (indépendant de l'écran).
+const STROKE_BG = '#0e0b2e';
+
+function paintStrokes(g, size, strokes) {
+  g.fillStyle = STROKE_BG;
+  g.fillRect(0, 0, size, size);
+  for (const s of strokes) paintStroke(g, size, s);
+}
+
+function paintStroke(g, size, s) {
+  const pts = s.points || [];
+  if (!pts.length) return;
+  g.save();
+  g.strokeStyle = s.color;
+  g.fillStyle = s.color;
+  g.lineWidth = size * 0.014;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.shadowColor = s.color;
+  g.shadowBlur = size * 0.02;
+  if (pts.length === 1) {
+    g.beginPath(); g.arc(pts[0][0] * size, pts[0][1] * size, g.lineWidth / 2, 0, Math.PI * 2); g.fill();
+  } else {
+    g.beginPath();
+    g.moveTo(pts[0][0] * size, pts[0][1] * size);
+    for (const p of pts.slice(1)) g.lineTo(p[0] * size, p[1] * size);
+    g.stroke();
+  }
+  g.restore();
+}
+
+function createStrokePad({ strokes = [], color = '#8fd8ff', onChange } = {}) {
+  const SIZE = 600;
+  const canvas = h('canvas', { class: 'draw-canvas stroke-canvas', width: SIZE, height: SIZE });
+  const g = canvas.getContext('2d');
+  let mine = null;
+  let drawing = false;
+
+  const redraw = () => {
+    paintStrokes(g, SIZE, strokes);
+    if (mine) paintStroke(g, SIZE, { color, points: mine });
+  };
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (mine) return; // un seul trait : il faut d'abord recommencer
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drawing = true;
+    mine = [pos(e)];
+    redraw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    const last = mine[mine.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 0.004 || mine.length >= 400) return;
+    mine.push(p);
+    redraw();
+  });
+  const end = () => {
+    if (!drawing) return;
+    drawing = false;
+    onChange?.(true);
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  redraw();
+  return {
+    el: canvas,
+    hasStroke: () => !!mine && !drawing,
+    value: () => (mine ? { points: mine } : undefined),
+    reset: () => { mine = null; drawing = false; redraw(); onChange?.(false); },
+  };
+}

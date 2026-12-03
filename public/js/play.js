@@ -273,6 +273,24 @@ function renderView(v) {
       ];
     }
 
+    case 'stroke': {
+      const send = h('button', { class: 'btn block', disabled: true }, icon('check'), ' Valider');
+      const redo = h('button', { class: 'btn block secondary', disabled: true }, icon('undo'), ' Recommencer');
+      const pad = createStrokePad({
+        strokes: v.strokes || [],
+        color: v.color || state.me.color,
+        onChange: (has) => { send.disabled = !has; redo.disabled = !has; },
+      });
+      send.onclick = () => pad.hasStroke() && answer(pad.value());
+      redo.onclick = () => pad.reset();
+      scheduleAutoSubmit(() => pad.value());
+      return [
+        ...header(v),
+        pad.el,
+        h('div', { class: 'stroke-actions' }, redo, send),
+      ];
+    }
+
     case 'wait':
     default:
       return [
