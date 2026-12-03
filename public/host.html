@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Party Hub · Écran principal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="host">
+    <header class="host-top">
+      <div class="logo" id="logo">Party<span>Hub</span></div>
+      <div class="actions"><span id="actions" class="actions"></span><span id="account"></span></div>
+    </header>
+    <main id="main" style="flex:1; display:flex; flex-direction:column;"></main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/ambiance.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/common.js"></script>
+  <script>document.getElementById('logo').prepend(icon('sparkles'));</script>
+  <script src="/js/host.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>
