@@ -110,17 +110,25 @@ function renderLobby() {
         title: tooFew ? `Il faut au moins ${g.minPlayers} joueurs` : tooMany ? `${g.maxPlayers} joueurs maximum` : `Lancer ${g.name}`,
         onclick: () => startGame(g.id),
       },
-      h('div', { class: 'gicon' }, icon(g.icon)),
-      h('h3', null, g.name),
-      h('p', null, g.description),
-      h('div', { class: 'meta' },
-        h('span', null, icon('users'), `${g.minPlayers}–${g.maxPlayers}`),
-        g.duration && h('span', null, icon('clock'), g.duration)));
+      // Miniature 16:9 avec badge de durée, puis titre et infos en dessous.
+      h('div', { class: 'thumb' },
+        icon(g.icon),
+        g.duration && h('span', { class: 'duration' }, g.duration)),
+      h('div', { class: 'card-body' },
+        h('span', { class: 'gicon' }, icon(g.icon)),
+        h('div', null,
+          h('h3', null, g.name),
+          h('p', null, g.description),
+          h('div', { class: 'meta' },
+            h('span', null, icon('users'), `${g.minPlayers} à ${g.maxPlayers} joueurs`)))));
     }),
     h('div', { class: 'game-card soon' },
-      h('div', { class: 'gicon' }, icon('sparkles')),
-      h('h3', null, 'Bientôt…'),
-      h('p', { class: 'muted' }, 'Les prochains jeux apparaîtront ici automatiquement.')),
+      h('div', { class: 'thumb' }, icon('sparkles')),
+      h('div', { class: 'card-body' },
+        h('span', { class: 'gicon' }, icon('sparkles')),
+        h('div', null,
+          h('h3', null, 'Bientôt…'),
+          h('p', null, 'Les prochains jeux apparaîtront ici automatiquement.')))),
   );
 }
 

@@ -1,5 +1,7 @@
-// Ambiance animée en fond : lueurs bleutées qui dérivent et braises orangées qui montent.
-// Se met en pause quand l'onglet est caché et reste statique si l'utilisateur préfère moins d'animations.
+// Fond animé : grands éclats de graphite anguleux dont les arêtes brillent
+// d'une lueur orange, comme de la tôle pliée éclairée de l'intérieur.
+// La lueur "respire" lentement ; tout reste fixe si l'utilisateur préfère moins
+// d'animations, et l'animation se met en pause quand l'onglet est caché.
 (function () {
   const canvas = document.createElement('canvas');
   canvas.id = 'ambiance';
@@ -8,7 +10,18 @@
   const g = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let W = 0, H = 0, dpr = 1, parts = [];
+  // Plis du décor, en coordonnées relatives à l'écran (0..1).
+  // a -> b : la ligne du pli ; glow : portion de l'arête qui brille (début, fin) ;
+  // side : de quel côté la lumière se répand ; shade : teinte de l'éclat derrière.
+  const FOLDS = [
+    { a: [-0.1, 0.18], b: [1.1, 0.72], glow: [0.52, 0.9], side: -1, shade: 0.05 },
+    { a: [0.48, 0.42], b: [0.44, 0.98], glow: [0.0, 0.42], side: -1, shade: -0.06 },
+    { a: [0.62, 0.48], b: [1.05, 0.68], glow: [0.15, 0.85], side: 1, shade: 0.03 },
+    { a: [0.72, -0.05], b: [0.92, 0.35], glow: [0.1, 0.8], side: 1, shade: -0.04 },
+    { a: [-0.05, 0.62], b: [0.3, 1.08], glow: [0.35, 0.75], side: 1, shade: 0.04 },
+  ];
+
+  let W = 0, H = 0, dpr = 1;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -17,53 +30,72 @@
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(90, (W * H) / 16000));
-    parts = Array.from({ length: count }, () => spawn(true));
   }
 
-  function spawn(anywhere) {
-    const ember = Math.random() < 0.45;
-    return {
-      ember,
-      x: Math.random() * W,
-      y: anywhere ? Math.random() * H : H + 20,
-      r: ember ? 0.8 + Math.random() * 1.8 : 1.2 + Math.random() * 3.2,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: ember ? -(0.25 + Math.random() * 0.6) : -(0.05 + Math.random() * 0.25),
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.01 + Math.random() * 0.03,
-    };
-  }
+  const P = (pt) => [pt[0] * W, pt[1] * H];
 
   function draw(t) {
     g.clearRect(0, 0, W, H);
-    g.globalCompositeOperation = 'lighter';
-    for (const p of parts) {
-      p.phase += p.speed;
-      p.x += p.vx + Math.sin(p.phase) * 0.25;
-      p.y += p.vy;
-      if (p.y < -30 || p.x < -30 || p.x > W + 30) Object.assign(p, spawn(false));
+    for (let i = 0; i < FOLDS.length; i++) {
+      const f = FOLDS[i];
+      const [ax, ay] = P(f.a);
+      const [bx, by] = P(f.b);
+      const dx = bx - ax, dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      const nx = (-dy / len) * f.side, ny = (dx / len) * f.side; // normale vers la lumière
+      const pulse = reduced ? 1 : 0.78 + 0.22 * Math.sin(t / 2400 + i * 1.7);
 
-      const flicker = 0.55 + 0.45 * Math.sin(p.phase * 2.3);
-      // Les braises s'éteignent en montant, les lueurs restent douces partout.
-      const life = p.ember ? Math.max(0, Math.min(1, p.y / H + 0.15)) : 1;
-      const alpha = (p.ember ? 0.9 : 0.5) * flicker * life;
-      const halo = p.r * (p.ember ? 5 : 7);
-      const grad = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, halo);
-      if (p.ember) {
-        grad.addColorStop(0, `rgba(255, 214, 160, ${alpha})`);
-        grad.addColorStop(0.25, `rgba(255, 140, 80, ${alpha * 0.55})`);
-      } else {
-        grad.addColorStop(0, `rgba(235, 248, 255, ${alpha})`);
-        grad.addColorStop(0.3, `rgba(143, 216, 255, ${alpha * 0.45})`);
-      }
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      g.fillStyle = grad;
+      // 1) L'éclat : un grand plan légèrement plus clair ou plus sombre d'un côté du pli.
+      const far = Math.max(W, H) * 1.6;
       g.beginPath();
-      g.arc(p.x, p.y, halo, 0, Math.PI * 2);
+      g.moveTo(ax - dx, ay - dy);
+      g.lineTo(bx + dx, by + dy);
+      g.lineTo(bx + dx - nx * far, by + dy - ny * far);
+      g.lineTo(ax - dx - nx * far, ay - dy - ny * far);
+      g.closePath();
+      g.fillStyle = f.shade > 0 ? `rgba(255, 255, 255, ${f.shade})` : `rgba(0, 0, 0, ${-f.shade * 4})`;
       g.fill();
+
+      // Portion lumineuse de l'arête
+      const s0 = [ax + dx * f.glow[0], ay + dy * f.glow[0]];
+      const s1 = [ax + dx * f.glow[1], ay + dy * f.glow[1]];
+      const mid = [(s0[0] + s1[0]) / 2, (s0[1] + s1[1]) / 2];
+      const segLen = Math.hypot(s1[0] - s0[0], s1[1] - s0[1]);
+
+      // 2) La lumière orange qui se répand sur l'éclat voisin.
+      const spread = Math.min(W, H) * 0.22;
+      g.save();
+      g.beginPath();
+      g.moveTo(s0[0], s0[1]);
+      g.lineTo(s1[0], s1[1]);
+      g.lineTo(s1[0] + nx * spread, s1[1] + ny * spread);
+      g.lineTo(s0[0] + nx * spread, s0[1] + ny * spread);
+      g.closePath();
+      const wash = g.createLinearGradient(mid[0], mid[1], mid[0] + nx * spread, mid[1] + ny * spread);
+      wash.addColorStop(0, `rgba(255, 110, 20, ${0.22 * pulse})`);
+      wash.addColorStop(0.35, `rgba(200, 70, 10, ${0.08 * pulse})`);
+      wash.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = wash;
+      g.fill();
+      g.restore();
+
+      // 3) L'arête incandescente, plus vive au centre et qui s'éteint aux bouts.
+      const edge = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]);
+      edge.addColorStop(0, 'rgba(255, 140, 40, 0)');
+      edge.addColorStop(0.5, `rgba(255, 190, 110, ${0.95 * pulse})`);
+      edge.addColorStop(1, 'rgba(255, 140, 40, 0)');
+      g.save();
+      g.strokeStyle = edge;
+      g.lineCap = 'round';
+      g.shadowColor = `rgba(255, 110, 20, ${0.9 * pulse})`;
+      g.shadowBlur = Math.max(10, segLen * 0.04);
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(s0[0], s0[1]);
+      g.lineTo(s1[0], s1[1]);
+      g.stroke();
+      g.restore();
     }
-    g.globalCompositeOperation = 'source-over';
   }
 
   let running = false;
@@ -79,11 +111,12 @@
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener('resize', () => { resize(); if (reduced) draw(0); });
+  window.addEventListener('resize', () => { resize(); draw(performance.now()); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) running = false;
     else start();
   });
   resize();
+  draw(0);
   start();
 })();

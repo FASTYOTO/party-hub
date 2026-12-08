@@ -92,7 +92,7 @@ function createDrawPad() {
 // ---------------------------------------------------------------------------
 // Trait unique (vue "stroke") : on voit le dessin commun, on ajoute UN trait
 // dans sa couleur. Les points sont envoyés entre 0 et 1 (indépendant de l'écran).
-const STROKE_BG = '#0e0b2e';
+const STROKE_BG = '#141416';
 
 function paintStrokes(g, size, strokes) {
   g.fillStyle = STROKE_BG;
@@ -122,7 +122,7 @@ function paintStroke(g, size, s) {
   g.restore();
 }
 
-function createStrokePad({ strokes = [], color = '#8fd8ff', onChange } = {}) {
+function createStrokePad({ strokes = [], color = '#ff7a1a', onChange } = {}) {
   const SIZE = 600;
   const canvas = h('canvas', { class: 'draw-canvas stroke-canvas', width: SIZE, height: SIZE });
   const g = canvas.getContext('2d');
