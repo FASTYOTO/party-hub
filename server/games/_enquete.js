@@ -97,7 +97,7 @@ async function runEnquete(ctx, mode) {
         view: {
           type: 'choice',
           title: `${roundTitle} · Enquête`,
-          text: 'Que voulez-vous faire ?',
+          text: mode.menuText || 'Que voulez-vous faire ?',
           hint: mode.status(game),
           options: menu,
         },
@@ -105,7 +105,7 @@ async function runEnquete(ctx, mode) {
           type: 'title',
           icon: 'search',
           title: 'Enquête en cours',
-          text: `${seekerNames} ${seekers.length > 1 ? 'choisissent' : 'choisit'} la prochaine activité.\n${mode.status(game)}`,
+          text: `${mode.investigationText ? mode.investigationText(game) : `${seekerNames} ${seekers.length > 1 ? 'choisissent' : 'choisit'} la prochaine activité.`}\n${mode.status(game)}`,
         },
         doneText: 'C\'est parti !',
       });
@@ -114,7 +114,7 @@ async function runEnquete(ctx, mode) {
       const seeker = ctx.playerById(entry[0]);
       const action = entry[1];
       if (!seeker) continue;
-      game.seekersWait(`${seeker.name} a lancé une activité.`, [seeker.id]);
+      game.seekersWait(action === 'guess' ? `${seeker.name} a buzzé !` : `${seeker.name} a lancé une activité.`, [seeker.id]);
       if (action === 'guess') {
         const outcome = await mode.guess.run(ctx, game, seeker);
         if (outcome === 'found') break;

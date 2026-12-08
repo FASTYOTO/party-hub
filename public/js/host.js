@@ -207,7 +207,7 @@ function renderHostView(v) {
           (v.items || []).map((it, i) =>
             h('div', { class: `card ${it.highlight ? 'highlight' : ''}`, style: { animationDelay: `${i * 0.08}s` } },
               it.badge && h('span', { class: 'badge' }, it.badge),
-              it.image && h('img', { src: it.image, alt: '' }),
+              it.meme ? memeEl(it.meme) : it.image && h('img', { src: it.image, alt: '' }),
               it.text && h('div', { class: `ctext ${it.small || it.text.length > 50 ? 'small' : ''}` }, it.text),
               it.caption && h('div', { class: 'ccaption' }, it.caption),
               it.author && h('div', { class: 'cauthor' }, avatarEl(it.author), it.author.name)))),
@@ -247,6 +247,23 @@ function renderHostView(v) {
           playerChip(p, { class: p.id === v.current ? 'current' : '' }))),
       ];
     }
+
+    // Mime : qui mime, mot à trous qui se dévoile, propositions en direct.
+    case 'mime':
+      return [
+        h('div', { class: 'live-head' },
+          h('span', { class: 'live-badge' }, h('span', { class: 'live-dot' }), 'Mime'),
+          h('h2', { class: 's-title' }, v.title), timer),
+        v.mimer && h('div', { class: 'cauthor speaker' }, icon('mask'), avatarEl(v.mimer), `${v.mimer.name} mime`),
+        h('div', { class: 's-big hint' }, v.hint),
+        v.text && h('p', { class: 's-text' }, v.text),
+        h('div', { class: 'mime-feed' }, (v.feed || []).map((f) =>
+          h('div', { class: `mime-guess ${f.kind || ''}` },
+            avatarEl(f.author),
+            h('span', { class: 'who' }, f.author.name),
+            h('span', { class: 'what' }, f.kind === 'found' ? 'a trouvé !' : f.kind === 'close' ? 'est tout proche…' : f.text)))),
+        progress,
+      ];
 
     // Prise de parole : rôle, citation en grand, orateur.
     case 'speech':

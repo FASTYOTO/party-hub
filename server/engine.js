@@ -46,6 +46,18 @@ function sanitize(view, value) {
       const text = typeof value.text === 'string' ? value.text.trim().slice(0, view.textMaxLength || 60) : '';
       return { image: value.image, text };
     }
+    case 'photo': {
+      // Photo prise avec le téléphone (déjà réduite côté client).
+      const img = value?.image;
+      if (typeof img !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(img) || img.length > 3e6) return undefined;
+      return { image: img };
+    }
+    case 'meme': {
+      const clean = (t) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, view.maxLength || 70) : '');
+      const top = clean(value?.top);
+      const bottom = clean(value?.bottom);
+      return top || bottom ? { top, bottom } : undefined;
+    }
     case 'stroke': {
       // Un seul trait : liste de points [x, y] entre 0 et 1.
       const pts = value?.points;

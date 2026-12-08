@@ -1,13 +1,12 @@
 // ============================================================================
 //  TROUVE LA RÈGLE
 //  Une règle secrète est tirée au hasard. Tout le monde la connaît et doit
-//  l'appliquer à chaque fois qu'il parle… sauf les chercheurs. Depuis leur
-//  téléphone, les chercheurs lancent des activités pour faire parler les
-//  autres (question sur un thème, dessin, débat, interrogatoire…) et buzzent
-//  quand ils pensent avoir trouvé : la règle se choisit dans une liste, le
-//  serveur vérifie. 3 buzzers par manche, partagés entre les chercheurs.
+//  l'appliquer à chaque fois qu'il parle… sauf les chercheurs, qui discutent
+//  librement avec les autres pour la découvrir. Quand ils pensent avoir
+//  trouvé, ils buzzent depuis leur téléphone : la règle se choisit dans une
+//  liste, le serveur vérifie. 3 buzzers par manche, partagés.
 // ============================================================================
-const { runEnquete, pickKnower, pickOption, liveScene, drawingScene } = require('./_enquete');
+const { runEnquete } = require('./_enquete');
 
 const RULES = [
   'La première lettre de chaque phrase suit l\'alphabet dans l\'ordre',
@@ -50,27 +49,6 @@ const RULES = [
   'Corriger sa phrase à voix haute après l\'avoir dite',
 ];
 
-const QUESTIONS = {
-  'Cuisine': ['Quel est le pire plat que tu aies mangé ?', 'Décris ton petit-déjeuner idéal.', 'Quelle recette sais-tu vraiment faire ?', 'Sucré ou salé, et pourquoi ?', 'Qu\'est-ce que tu ne mangeras jamais ?'],
-  'Voyages': ['Raconte ton pire voyage.', 'Où partirais-tu demain avec un billet gratuit ?', 'Quel pays ne te tente pas du tout ?', 'Plutôt plage ou montagne ? Défends ton choix.', 'Quel est le plus bel endroit que tu aies vu ?'],
-  'Enfance': ['Quel était ton dessin animé préféré ?', 'Quelle bêtise as-tu faite enfant ?', 'Que voulais-tu faire comme métier petit ?', 'Raconte un souvenir d\'école.', 'Quel jouet aurais-tu voulu avoir ?'],
-  'Cinéma et séries': ['Quel film peux-tu revoir mille fois ?', 'Quelle série recommanderais-tu à tout le monde ?', 'Quel personnage aimerais-tu être ?', 'Quel film t\'a fait pleurer ?', 'Quelle fin de série t\'a déçu ?'],
-  'Si tu étais…': ['Si tu étais un animal, lequel serais-tu ?', 'Si tu étais invisible une journée, que ferais-tu ?', 'Si tu gagnais au loto, que ferais-tu en premier ?', 'Si tu étais président, quelle serait ta première loi ?', 'Si tu pouvais dîner avec quelqu\'un, qui choisirais-tu ?'],
-  'Absurde': ['Comment expliquerais-tu Internet à un chevalier ?', 'Quel serait le pire super-pouvoir ?', 'Que ferais-tu si tu te réveillais en pingouin ?', 'Invente une nouvelle fête nationale.', 'Vends-nous un parapluie troué.'],
-};
-
-const DEBATES = [
-  'Les chaussettes avec des sandales', 'L\'ananas sur la pizza', 'Se lever à 6 h le week-end', 'Les films doublés en français',
-  'Mettre le lait avant les céréales', 'Les réveillons en famille', 'Le télétravail', 'Les vacances au camping', 'Les licornes existent',
-];
-
-const DRAW_WORDS = ['Un dragon', 'Une fusée', 'Un château fort', 'Un pique-nique', 'Un robot cuisinier', 'Une île déserte', 'Un concert', 'Un super-héros', 'Un monstre sous le lit', 'Une soirée pyjama'];
-
-const STORY_STARTS = [
-  'Ce matin-là, en ouvrant le frigo, j\'ai trouvé…', 'Il était une fois un pigeon qui voulait devenir pilote…',
-  'Le jour où j\'ai rencontré le président, …', 'Dans la cave de mamie, il y avait une porte secrète…',
-];
-
 const BUZZERS = 3;
 const POINTS = { byBuzzer: [800, 500, 300], timeBonusMax: 400, teammate: 200, keepSecret: 400 };
 
@@ -78,7 +56,7 @@ module.exports = {
   id: 'trouve-la-regle',
   name: 'Trouve la Règle',
   icon: 'scale',
-  description: 'Tout le monde applique une règle secrète en parlant. Les chercheurs lancent questions, dessins et débats pour la démasquer.',
+  description: 'Tout le monde applique une règle secrète en parlant. Les chercheurs discutent avec vous pour la démasquer, et ont 3 buzzers.',
   minPlayers: 3,
   maxPlayers: 10,
   duration: '20 min',
@@ -90,8 +68,8 @@ module.exports = {
       icon: 'scale',
       rounds: 3,
       rules: 'Une règle secrète est tirée au hasard. Tout le monde doit l\'appliquer à chaque fois qu\'il parle… sauf les chercheurs, qui ne la connaissent pas. '
-        + 'Les chercheurs lancent des activités depuis leur téléphone pour vous faire parler, puis buzzent pour proposer la règle. 3 buzzers par manche !',
-      seekerBrief: 'Lancez des activités pour faire parler les autres, observez, et buzzez quand vous avez trouvé la règle. 3 buzzers pour toute l\'équipe.',
+        + 'Les chercheurs discutent librement avec vous pour la découvrir, puis buzzent depuis leur téléphone pour proposer la règle. 3 buzzers par manche !',
+      seekerBrief: 'Posez des questions, faites parler les autres, observez, et buzzez quand vous avez trouvé la règle. 3 buzzers pour toute l\'équipe.',
       knowerHint: 'Appliquez la règle à chaque fois que vous parlez, sans vous faire griller !',
       seekerCount: (n) => (n >= 6 ? 2 : 1),
 
@@ -106,52 +84,9 @@ module.exports = {
       },
       isOver: (game) => !!game.state.found || (game.state.buzzed || 0) >= BUZZERS,
 
-      activities: {
-        question: {
-          label: 'Poser une question sur un thème',
-          async run(c, game, seeker) {
-            const theme = await pickOption(c, game, seeker, 'Question', 'Choisissez un thème', Object.keys(QUESTIONS));
-            const target = await pickKnower(c, game, seeker, 'Question');
-            const q = c.pick(QUESTIONS[theme]);
-            game.log.push(`Question à ${target.name}`);
-            await liveScene(c, game, seeker, { host: { type: 'title', icon: 'mic', title: q, text: `${target.name}, réponds à voix haute ! (${theme})` } });
-          },
-        },
-        interrogatoire: {
-          label: 'Interroger un joueur librement',
-          async run(c, game, seeker) {
-            const target = await pickKnower(c, game, seeker, 'Interrogatoire');
-            game.log.push(`Interrogatoire de ${target.name}`);
-            await liveScene(c, game, seeker, { seconds: 60, host: { type: 'title', icon: 'search', title: `${target.name} est sur la sellette`, text: 'Chercheurs, posez-lui toutes les questions que vous voulez !' } });
-          },
-        },
-        dessin: {
-          label: 'Faire dessiner un joueur',
-          async run(c, game, seeker) {
-            const drawer = await pickKnower(c, game, seeker, 'Dessin');
-            const word = c.pick(DRAW_WORDS);
-            await drawingScene(c, game, seeker, { drawer, prompt: `Dessinez : ${word}`, publicPrompt: word, extraNote: { note: game.secret.rule, noteTitle: 'Gardez la règle en tête', noteIcon: 'lock' } });
-          },
-        },
-        debat: {
-          label: 'Lancer un débat',
-          async run(c, game, seeker) {
-            const pair = c.sample(game.knowers.filter((k) => c.playerById(k.id)), 2);
-            const [pour, contre] = pair.length === 2 ? pair : [pair[0], seeker];
-            const topic = c.pick(DEBATES);
-            game.log.push('Débat');
-            await liveScene(c, game, seeker, { host: { type: 'title', icon: 'megaphone', title: `Débat : ${topic}`, text: `${pour.name} est POUR, ${contre.name} est CONTRE. À vous !` } });
-          },
-        },
-        histoire: {
-          label: 'Histoire à la chaîne',
-          async run(c, game, seeker) {
-            const order = c.shuffle(c.players).map((p) => p.name).join(', puis ');
-            game.log.push('Histoire à la chaîne');
-            await liveScene(c, game, seeker, { seconds: 60, host: { type: 'title', icon: 'scroll', title: c.pick(STORY_STARTS), text: `Une phrase chacun, dans l'ordre : ${order}.` } });
-          },
-        },
-      },
+      activities: {},
+      menuText: 'Discutez avec les autres et observez. Buzzez quand vous pensez avoir trouvé.',
+      investigationText: (game) => `Discutez librement : ${game.seekers.map((p) => p.name).join(' et ')} ${game.seekers.length > 1 ? 'cherchent' : 'cherche'} la règle en vous faisant parler.`,
 
       guess: {
         label: 'Buzzer : proposer la règle',

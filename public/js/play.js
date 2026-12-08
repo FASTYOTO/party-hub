@@ -238,13 +238,13 @@ function renderView(v) {
     }
 
     case 'choice': {
-      const hasImages = (v.options || []).some((o) => o.image);
+      const hasImages = (v.options || []).some((o) => o.image || o.meme);
       return [
         ...header(v),
         h('div', { class: `options ${hasImages ? 'images' : ''}` },
           (v.options || []).map((o) =>
             h('button', { class: 'option', onclick: (e) => { e.currentTarget.classList.add('selected'); answer(o.value); } },
-              o.image && h('img', { src: o.image, alt: '' }),
+              o.meme ? memeEl(o.meme, 'small') : o.image && h('img', { src: o.image, alt: '' }),
               o.label && h('span', null, o.label)))),
       ];
     }
@@ -270,6 +270,47 @@ function renderView(v) {
         pad.el,
         caption,
         h('button', { class: 'btn block', onclick: () => (pad.isEmpty() ? toast('Dessinez quelque chose !') : answer(value())) }, 'Envoyer le dessin'),
+      ];
+    }
+
+    case 'photo': {
+      // Photo avec l'appareil du téléphone (caméra avant si possible).
+      let image = null;
+      const preview = h('div', { class: 'photo-preview' }, icon('user', 'photo-placeholder'));
+      const input = h('input', { type: 'file', accept: 'image/*', capture: 'user', class: 'hidden' });
+      const send = h('button', { class: 'btn block', disabled: true, onclick: () => image && answer({ image }) }, icon('check'), ' Envoyer la photo');
+      const take = h('button', { class: 'btn block secondary', onclick: () => input.click() }, icon('eye'), ' Prendre la photo');
+      input.addEventListener('change', async () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        try {
+          image = await shrinkPhoto(file);
+          preview.replaceChildren(h('img', { src: image, alt: '' }));
+          send.disabled = false;
+          take.lastChild.textContent = ' Reprendre';
+        } catch { toast('Impossible de lire cette photo'); }
+      });
+      scheduleAutoSubmit(() => (image ? { image } : undefined));
+      return [...header(v), preview, input, take, send];
+    }
+
+    case 'meme': {
+      // Légende de mème : texte du haut et du bas, aperçu en direct.
+      const max = v.maxLength || 70;
+      const topIn = h('input', { class: 'field', maxLength: max, placeholder: 'Texte du haut (facultatif)', autocomplete: 'off' });
+      const botIn = h('input', { class: 'field', maxLength: max, placeholder: 'Texte du bas', autocomplete: 'off' });
+      const holder = h('div', null);
+      const refresh = () => holder.replaceChildren(memeEl({ image: v.image, top: topIn.value, bottom: botIn.value }));
+      topIn.addEventListener('input', refresh);
+      botIn.addEventListener('input', refresh);
+      refresh();
+      const value = () => ({ top: topIn.value, bottom: botIn.value });
+      scheduleAutoSubmit(() => (topIn.value.trim() || botIn.value.trim() ? value() : undefined));
+      return [
+        ...header(v),
+        holder,
+        h('form', { onsubmit: (e) => { e.preventDefault(); if (topIn.value.trim() || botIn.value.trim()) answer(value()); else toast('Écrivez une légende !'); }, style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
+          topIn, botIn, h('button', { class: 'btn block', type: 'submit' }, 'Valider mon mème')),
       ];
     }
 

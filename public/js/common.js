@@ -80,3 +80,30 @@ function viewKey(view, ignore = []) {
   for (const k of ignore) delete copy[k];
   return JSON.stringify(copy);
 }
+
+// ---------- Mème : image + texte du haut et du bas, façon affiche ----------
+function memeEl({ image, top, bottom }, extraClass = '') {
+  return h('div', { class: `meme ${extraClass}` },
+    h('img', { src: image, alt: '' }),
+    top ? h('div', { class: 'meme-text top' }, top) : null,
+    bottom ? h('div', { class: 'meme-text bottom' }, bottom) : null);
+}
+
+// Réduit une photo (fichier choisi ou prise) en JPEG léger : renvoie une data URL.
+function shrinkPhoto(file, max = 720) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+    img.src = url;
+  });
+}

@@ -28,12 +28,15 @@ setTimeout(() => fail('délai dépassé'), 180000 * GAME.split(',').length);
       const v = st.view;
       if (!v?.askId || answered.has(v.askId)) return;
       answered.add(v.askId);
+      if (v.options?.length === 1 && v.options[0].value === 'pass' && Math.random() < 0.6) return; // le mimeur ne passe pas toujours
       const value = {
         text: `Réponse de Robot${i + 1}`,
         choice: v.options?.[Math.floor(Math.random() * (v.options?.length || 1))]?.value,
         number: (v.min ?? 0) + Math.floor(Math.random() * ((v.max ?? 10) - (v.min ?? 0) + 1)),
         draw: { image: PIXEL, text: 'Chef-d\'œuvre' },
         stroke: { points: [[0.2, 0.2], [0.5, 0.8], [0.8, 0.3]] },
+        photo: { image: PIXEL },
+        meme: { top: 'Quand le robot', bottom: `Robot${i + 1} a encore frappé` },
       }[v.type];
       setTimeout(() => s.emit('player:answer', { askId: v.askId, value }), 50 + Math.random() * 100);
     });
