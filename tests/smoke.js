@@ -3,7 +3,8 @@
 const { io } = require('socket.io-client');
 
 const URL = process.env.URL || 'http://localhost:3000';
-const GAME = process.argv[2] || 'bac-a-sable';
+const GAME = process.argv[2];
+if (!GAME) { console.error('Usage : node tests/smoke.js idDuJeu[,idDuJeu2] [nbJoueurs]'); process.exit(1); }
 const COUNT = Number(process.argv[3]) || 3;
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
