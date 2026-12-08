@@ -1,5 +1,5 @@
 // Fond animé : grands éclats de graphite anguleux dont les arêtes brillent
-// d'une lueur orange, comme de la tôle pliée éclairée de l'intérieur.
+// d'une lueur cuivrée, comme de la tôle pliée éclairée de l'intérieur.
 // La lueur "respire" lentement ; tout reste fixe si l'utilisateur préfère moins
 // d'animations, et l'animation se met en pause quand l'onglet est caché.
 (function () {
@@ -43,7 +43,7 @@
       const dx = bx - ax, dy = by - ay;
       const len = Math.hypot(dx, dy);
       const nx = (-dy / len) * f.side, ny = (dx / len) * f.side; // normale vers la lumière
-      const pulse = reduced ? 1 : 0.78 + 0.22 * Math.sin(t / 2400 + i * 1.7);
+      const pulse = reduced ? 1 : 0.82 + 0.18 * Math.sin(t / 2400 + i * 1.7);
 
       // 1) L'éclat : un grand plan légèrement plus clair ou plus sombre d'un côté du pli.
       const far = Math.max(W, H) * 1.6;
@@ -53,7 +53,7 @@
       g.lineTo(bx + dx - nx * far, by + dy - ny * far);
       g.lineTo(ax - dx - nx * far, ay - dy - ny * far);
       g.closePath();
-      g.fillStyle = f.shade > 0 ? `rgba(255, 255, 255, ${f.shade})` : `rgba(0, 0, 0, ${-f.shade * 4})`;
+      g.fillStyle = f.shade > 0 ? `rgba(255, 255, 255, ${f.shade * 0.6})` : `rgba(0, 0, 0, ${-f.shade * 4})`;
       g.fill();
 
       // Portion lumineuse de l'arête
@@ -72,8 +72,8 @@
       g.lineTo(s0[0] + nx * spread, s0[1] + ny * spread);
       g.closePath();
       const wash = g.createLinearGradient(mid[0], mid[1], mid[0] + nx * spread, mid[1] + ny * spread);
-      wash.addColorStop(0, `rgba(255, 110, 20, ${0.22 * pulse})`);
-      wash.addColorStop(0.35, `rgba(200, 70, 10, ${0.08 * pulse})`);
+      wash.addColorStop(0, `rgba(224, 128, 64, ${0.12 * pulse})`);
+      wash.addColorStop(0.35, `rgba(180, 90, 40, ${0.04 * pulse})`);
       wash.addColorStop(1, 'rgba(0, 0, 0, 0)');
       g.fillStyle = wash;
       g.fill();
@@ -81,15 +81,15 @@
 
       // 3) L'arête incandescente, plus vive au centre et qui s'éteint aux bouts.
       const edge = g.createLinearGradient(s0[0], s0[1], s1[0], s1[1]);
-      edge.addColorStop(0, 'rgba(255, 140, 40, 0)');
-      edge.addColorStop(0.5, `rgba(255, 190, 110, ${0.95 * pulse})`);
-      edge.addColorStop(1, 'rgba(255, 140, 40, 0)');
+      edge.addColorStop(0, 'rgba(224, 138, 79, 0)');
+      edge.addColorStop(0.5, `rgba(246, 208, 173, ${0.8 * pulse})`);
+      edge.addColorStop(1, 'rgba(224, 138, 79, 0)');
       g.save();
       g.strokeStyle = edge;
       g.lineCap = 'round';
-      g.shadowColor = `rgba(255, 110, 20, ${0.9 * pulse})`;
+      g.shadowColor = `rgba(224, 128, 64, ${0.7 * pulse})`;
       g.shadowBlur = Math.max(10, segLen * 0.04);
-      g.lineWidth = 1.6;
+      g.lineWidth = 1.2;
       g.beginPath();
       g.moveTo(s0[0], s0[1]);
       g.lineTo(s1[0], s1[1]);

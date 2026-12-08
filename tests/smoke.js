@@ -30,8 +30,8 @@ setTimeout(() => fail('délai dépassé'), 180000 * GAME.split(',').length);
       answered.add(v.askId);
       const value = {
         text: `Réponse de Robot${i + 1}`,
-        choice: v.options?.[0]?.value,
-        number: v.min ?? 0,
+        choice: v.options?.[Math.floor(Math.random() * (v.options?.length || 1))]?.value,
+        number: (v.min ?? 0) + Math.floor(Math.random() * ((v.max ?? 10) - (v.min ?? 0) + 1)),
         draw: { image: PIXEL, text: 'Chef-d\'œuvre' },
         stroke: { points: [[0.2, 0.2], [0.5, 0.8], [0.8, 0.3]] },
       }[v.type];

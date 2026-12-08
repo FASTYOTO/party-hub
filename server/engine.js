@@ -124,9 +124,10 @@ class GameContext {
    * @param {object|Function} [o.host] vue de l'écran principal pendant l'attente
    * @param {number}   [o.time=60]  secondes avant la fin automatique (0 = pas de limite)
    * @param {string}   [o.doneText] message affiché sur le téléphone après réponse
+   * @param {boolean}  [o.first=false] terminer dès la première réponse (menu partagé)
    * @returns {Promise<Object<string, any>>} { idJoueur: réponse }
    */
-  ask({ players = this.players, view, host, time = 60, doneText } = {}) {
+  ask({ players = this.players, view, host, time = 60, doneText, first = false } = {}) {
     this._check();
     return new Promise((resolve, reject) => {
       const askId = `${this._uid}-${++this._seq}`; // unique même d'une partie à l'autre
@@ -181,7 +182,7 @@ class GameContext {
           this._remember(v, clean, playerId);
           this.room.setPlayerView(playerId, { type: 'wait', title: 'Réponse envoyée !', text: doneText || 'On attend les autres…' });
           showHost();
-          if (allDone()) finish();
+          if (first || allDone()) finish(); // first : la première réponse suffit
         },
         check: () => { if (allDone()) finish(); },
       });
